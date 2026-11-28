@@ -34,10 +34,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o doggo ./cmd/doggo
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/doggo ./cmd/doggo
 
 %install
-install -Dpm0755 doggo %{buildroot}%{_bindir}/doggo
+install -Dpm0755 .candy-out/doggo %{buildroot}%{_bindir}/doggo
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done

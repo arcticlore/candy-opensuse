@@ -34,10 +34,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o k9s .
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/k9s .
 
 %install
-install -Dpm0755 k9s %{buildroot}%{_bindir}/k9s
+install -Dpm0755 .candy-out/k9s %{buildroot}%{_bindir}/k9s
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done

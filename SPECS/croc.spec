@@ -34,10 +34,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o croc .
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/croc .
 
 %install
-install -Dpm0755 croc %{buildroot}%{_bindir}/croc
+install -Dpm0755 .candy-out/croc %{buildroot}%{_bindir}/croc
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done

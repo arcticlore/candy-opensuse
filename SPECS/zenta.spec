@@ -35,10 +35,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o zenta .
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/zenta .
 
 %install
-install -Dpm0755 zenta %{buildroot}%{_bindir}/zenta
+install -Dpm0755 .candy-out/zenta %{buildroot}%{_bindir}/zenta
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done

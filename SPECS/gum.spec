@@ -34,10 +34,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o gum .
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/gum .
 
 %install
-install -Dpm0755 gum %{buildroot}%{_bindir}/gum
+install -Dpm0755 .candy-out/gum %{buildroot}%{_bindir}/gum
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done
