@@ -114,6 +114,19 @@ class TestGenSpecs:
         assert "%{_bindir}/crab-fetch" not in spec
         assert "License:        Apache-2.0" in spec
 
+    THRONE = {
+        "name": "Throne", "eco": "prebuilt", "host": "github",
+        "slug": "throneproj/Throne", "ver": "1.4.6", "tagp": "",
+        "topdir": "Throne", "bins": ["Throne", "thronectl"],
+        "assets": {"x86_64": "Throne-%{version}-linux-amd64.zip",
+                   "aarch64": "Throne-%{version}-linux-arm64.zip"},
+        "bundle": {"root": "Throne", "dest": "/opt/Throne",
+                   "exec": ["Throne", "thronectl"], "icon": "Throne.png",
+                   "desktop": {"name": "Throne", "comment": "Прокси-клиент",
+                               "exec": "Throne", "categories": "Network;",
+                               "wmclass": "Throne"}},
+    }
+
     def test_prebuilt_body_no_build_no_network(self, pkgs_json):
         """prebuilt-бэкенд: без zig/сборки/BR, ассеты по %{_arch}, оба SOURCE в files"""
         import gen_specs
@@ -132,6 +145,61 @@ class TestGenSpecs:
         assert "tar -xzf" in body
         assert "%{_bindir}/linuxwave" in body
         assert "%{_mandir}/man1/%{name}.1*" in body
+
+    def test_prebuilt_bundle_keeps_tree_and_wraps_binaries(self, pkgs_json):
+        """bundle-режим: каталог приложения переносится целиком, в bin — обёртки.
+
+        Throne приезжает Qt-бандлом: бинарь ищет свои библиотеки по
+        RUNPATH $ORIGIN/usr/lib, поэтому дерево нельзя растаскивать по
+        _bindir/_libdir — иначе приложение не стартует.
+        """
+        import gen_specs
+        m = gen_specs.Package(**self.THRONE)
+        body = gen_specs.body_prebuilt(m, ["unzip"], [])
+        assert 'unzip -qq "$T" -d "$TMPD"' in body
+        assert 'cp -a "$TMPD/Throne/." %{buildroot}/opt/Throne/' in body
+        assert "exec /opt/Throne/Throne \"$@\"" in body
+        assert "exec /opt/Throne/thronectl \"$@\"" in body
+        assert "/opt/Throne" in body.split("%files")[1]
+        assert "%{_bindir}/Throne" in body.split("%files")[1]
+        # одиночный бинарь из архива в bundle-режиме не устанавливается
+        assert 'install -Dm0755 "$TMPD/Throne/%{name}"' not in body
+
+    def test_prebuilt_bundle_desktop_and_icon(self, pkgs_json):
+        """.desktop и иконка генерируются; %%U не должен съесться макросом rpm."""
+        import gen_specs
+        m = gen_specs.Package(**self.THRONE)
+        body = gen_specs.body_prebuilt(m, ["unzip"], [])
+        assert "Exec=/opt/Throne/Throne %%U" in body
+        assert "StartupWMClass=Throne" in body
+        assert "Categories=Network;" in body
+        assert ("install -Dm0644 \"$TMPD/Throne/Throne.png\" "
+                "%{buildroot}%{_datadir}/icons/hicolor/256x256/apps/%{name}.png") in body
+        assert "%{_datadir}/applications/%{name}.desktop" in body.split("%files")[1]
+
+    def test_prebuilt_bundle_suppresses_bundled_provides(self, pkgs_json):
+        """Свой Qt внутри бандла не должен попадать в Provides/Requires пакета."""
+        import gen_specs
+        m = gen_specs.Package(**self.THRONE)
+        spec = gen_specs.render("Throne", "1.4.6", {"Throne": m})
+        assert "%global __provides_exclude_from ^/opt/Throne/.*$" in spec
+        assert "%global __requires_exclude_from ^/opt/Throne/.*$" in spec
+        assert "Source0:        Throne-%{version}-linux-amd64.zip" in spec
+        assert "Source1:        Throne-%{version}-linux-arm64.zip" in spec
+
+    def test_prebuilt_single_binary_mode_unchanged(self, pkgs_json):
+        """Без bundle поведение прежнее: один бинарь плюс LICENSE из архива."""
+        import gen_specs
+        p = {"name": "linuxwave", "eco": "prebuilt", "host": "github",
+             "slug": "orhun/linuxwave", "ver": "0.4.0", "tagp": "v",
+             "topdir": "%{name}-%{version}", "bins": ["linuxwave"],
+             "assets": {"x86_64": "linuxwave-%{version}-x86_64-linux.tar.gz"},
+             "man1": True}
+        body = gen_specs.body_prebuilt(gen_specs.Package(**p), [], [])
+        assert 'tar -xzf "$T" -C "$TMPD"' in body
+        assert 'install -Dm0755 "$TMPD/%{name}-%{version}/%{name}"' in body
+        assert "%{_licensedir}/%{name}" in body
+        assert "/opt/" not in body
 
     def test_prebuilt_header_two_sources_only(self, pkgs_json):
         """prebuilt-спека: Source0/1 = оба ассета, никакого source-тарбола"""

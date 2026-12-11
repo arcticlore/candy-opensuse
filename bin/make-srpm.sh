@@ -39,12 +39,34 @@ if [ "$ECO" = "prebuilt" ]; then
         else
             echo "  >> качаю $U" >&2
             dl "$U" "SOURCES/$A.tmp" || { echo "[FAIL] $NAME: не удалось скачать $U" >&2; FAIL2=1; continue; }
-            dl "$U.sha512" "SOURCES/$A.sha512.tmp" || { echo "[FAIL] $NAME: нет .sha512 для $A" >&2; FAIL2=1; rm -f "SOURCES/$A.tmp"; continue; }
-            mv "SOURCES/$A.sha512.tmp" "SOURCES/$A.sha512"
-            mv "SOURCES/$A.tmp" "SOURCES/$A"
-            if ! ( cd SOURCES && sha512sum -c "$A.sha512" ); then
-                echo "[FAIL] $NAME: sha512 не совпал для $A" >&2
-                FAIL2=1; rm -f "SOURCES/$A" "SOURCES/$A.sha512"; continue
+            if dl "$U.sha512" "SOURCES/$A.sha512.tmp"; then
+                mv "SOURCES/$A.sha512.tmp" "SOURCES/$A.sha512"
+                mv "SOURCES/$A.tmp" "SOURCES/$A"
+                if ! ( cd SOURCES && sha512sum -c "$A.sha512" ); then
+                    echo "[FAIL] $NAME: sha512 не совпал для $A" >&2
+                    FAIL2=1; rm -f "SOURCES/$A" "SOURCES/$A.sha512"; continue
+                fi
+            else
+                # Апстрим не выкладывает .sha512 рядом с ассетом (Throne и подобные).
+                # Берём эталон из самого GitHub API: поле digest релизного ассета.
+                # Нет ни сайдкара, ни digest — считаем ассет непроверяемым и выходим.
+                rm -f "SOURCES/$A.sha512.tmp"
+                EXP=$(curl -fsSL -H "Accept: application/vnd.github+json" \
+                        ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \
+                        "https://api.github.com/repos/$SLUG/releases/tags/$TAG" \
+                      | jq -r --arg a "$A" '.assets[]? | select(.name==$a) | .digest // empty' \
+                      | sed 's/^sha256://')
+                if [ -z "$EXP" ]; then
+                    echo "[FAIL] $NAME: для $A нет ни .sha512, ни digest в API" >&2
+                    FAIL2=1; rm -f "SOURCES/$A.tmp"; continue
+                fi
+                GOT=$(sha256sum "SOURCES/$A.tmp" | cut -d' ' -f1)
+                if [ "$EXP" != "$GOT" ]; then
+                    echo "[FAIL] $NAME: sha256 не совпал для $A (ожидался $EXP, получен $GOT)" >&2
+                    FAIL2=1; rm -f "SOURCES/$A.tmp"; continue
+                fi
+                echo "  >> $A проверен по digest из GitHub API: sha256:$GOT" >&2
+                mv "SOURCES/$A.tmp" "SOURCES/$A"
             fi
         fi
     done <<< "$(echo "$M" | jq -r '.assets // {} | to_entries[] | .value')"

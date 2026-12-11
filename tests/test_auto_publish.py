@@ -1470,6 +1470,41 @@ class TestBrakeGate:
         assert "BRAKE-ARMED" in capfd.readouterr().err
 
 
+class TestAlwaysPriority:
+    """Постоянный высший приоритет: не снимается после публикации."""
+
+    PKGS = [
+        {"name": "starship", "prio": 1},
+        {"name": "zellij", "prio": 1},
+        {"name": "fd", "prio": 2, "boost": True},
+        {"name": "Throne", "prio": 1, "always": True, "boost": True},
+    ]
+
+    def test_always_goes_first_even_when_published(self, mod):
+        """Опубликован и собран — всё равно первый в очереди."""
+        pub = {"Throne": {"1.4.6"}, "fd": {"10.5.2"}}
+        assert [p["name"] for p in mod.prioritize(self.PKGS, pub)][0] == "Throne"
+
+    def test_always_outranks_unpublished_boost(self, mod):
+        """Свежий boost-пакет сильный, но always сильнее."""
+        got = [p["name"] for p in mod.prioritize(self.PKGS, {"Throne": {"1.4.6"}})]
+        assert got[:2] == ["Throne", "fd"]
+
+    def test_always_absent_keeps_old_behaviour(self, mod):
+        """Без always порядок ровно прежний — регрессии в волне быть не должно."""
+        plain = [{k: v for k, v in p.items() if k != "always"} for p in self.PKGS]
+        pub = {"Throne": {"1.4.6"}, "fd": {"10.5.2"}}
+        got = [p["name"] for p in mod.prioritize(plain, pub)]
+        assert got == ["Throne", "starship", "zellij", "fd"]
+        assert [p["name"] for p in mod.prioritize(plain, {})][0] == "Throne"
+
+    def test_two_always_packages_fall_back_to_prio_then_name(self, mod):
+        pkgs = [{"name": "b", "prio": 2, "always": True},
+                {"name": "a", "prio": 3, "always": True},
+                {"name": "c", "prio": 1}]
+        assert [p["name"] for p in mod.prioritize(pkgs, {})] == ["b", "a", "c"]
+
+
 class TestBoostPriority:
     """Временный высший приоритет для новых пакетов и его самоснятие."""
 
