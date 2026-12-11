@@ -18,7 +18,7 @@ Source1:        linuxwave-%{version}-aarch64-linux.tar.gz
 Generate music from the entropy of Linux
 
 ВНИМАНИЕ: пакет из неофициального стороннего репозитория arcticlore/candy-opensuse.
-Серийная (stable) сборка 162 пакетов для Tumbleweed и Leap 16.0; возможны редкие
+Серийная (stable) сборка 163 пакетов для Tumbleweed и Leap 16.0; возможны редкие
 поломки на свежих релизах апстрима — заводите issue, помидоры не кидаем.
 
 WARNING: this package comes from an UNOFFICIAL third-party repository
@@ -31,7 +31,7 @@ Don't throw tomatoes.
 # не выполняется, сеть в buildroot не используется
 
 %build
-# сборка не требуется: статик-pie бинарник из официального релиза
+# сборка не требуется: готовый бинарник из официального релиза
 
 %install
 mkdir -p %{buildroot}%{_bindir}

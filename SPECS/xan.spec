@@ -21,7 +21,7 @@ BuildRequires:  gcc-c++
 Нарезка, фильтрация и статистика по CSV в терминале
 
 ВНИМАНИЕ: пакет из неофициального стороннего репозитория arcticlore/candy-opensuse.
-Серийная (stable) сборка 162 пакетов для Tumbleweed и Leap 16.0; возможны редкие
+Серийная (stable) сборка 163 пакетов для Tumbleweed и Leap 16.0; возможны редкие
 поломки на свежих релизах апстрима — заводите issue, помидоры не кидаем.
 
 WARNING: this package comes from an UNOFFICIAL third-party repository

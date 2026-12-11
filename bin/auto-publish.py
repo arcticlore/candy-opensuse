@@ -444,11 +444,18 @@ def prioritize(pkgs: list[dict], published: dict[str, set[str]] | None = None):
 
     Буст снимается САМ: как только пакет опубликован, условие перестаёт
     выполняться и он встаёт на своё обычное место по prio.
+
+    Отдельно стоит "always": true — постоянный высший приоритет, который НЕ
+    снимается после публикации. Нужен пакетам, где задержка обновления бьёт
+    по пользователю сильнее, чем по остальному репозиторию: у них каждая
+    новая версия должна уезжать в волну первой, а не в порядке общей очереди.
     """
     pub = published or {}
     return sorted(
         pkgs,
-        key=lambda p: (0 if (p.get("boost") and not pub.get(p["name"])) else 1,
+        key=lambda p: (0 if p.get("always")
+                       else 1 if (p.get("boost") and not pub.get(p["name"]))
+                       else 2,
                        p.get("prio", 5), p["name"]),
     )
 
