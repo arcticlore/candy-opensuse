@@ -1,5 +1,5 @@
 Name:           oxker
-Version:        0
+Version:        0.13.4
 Release:        1%{?dist}
 Summary:        TUI-мониторинг docker/podman-контейнеров
 
@@ -54,5 +54,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/oxker
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.13.4-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
