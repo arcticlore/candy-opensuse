@@ -34,10 +34,11 @@ export GOFLAGS='-mod=vendor'
 export CGO_ENABLED=0
 export GOPATH=$(mktemp -d)
 export GOCACHE=$GOPATH/cache
-go build -trimpath -ldflags '-s -w' -o fx .
+mkdir -p .candy-out
+go build -trimpath -ldflags '-s -w' -o .candy-out/fx .
 
 %install
-install -Dpm0755 fx %{buildroot}%{_bindir}/fx
+install -Dpm0755 .candy-out/fx %{buildroot}%{_bindir}/fx
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done

@@ -307,3 +307,33 @@ class TestGenSpecs:
         lic = [ln for ln in lines[fi:] if ln.startswith("%license ")]
         assert len(lic) == 2
         assert lic[0] == "%license %{_licensedir}/%{name}/LICENSE"
+
+
+class TestGoBuildOutput:
+    """go build -o <имя> при существующем каталоге <имя> кладёт бинарь внутрь.
+
+    В candy-rpm так упал dive (сборки 11390032 и 11399379, все 8 chroot'ов):
+    в корне wagoodman/dive есть каталог dive, и %install получал каталог
+    вместо файла — "install: omitting directory 'dive'". Здесь dive выключен,
+    но генератор тот же, поэтому ловушку закрываем и проверяем на обоих
+    репозиториях одинаково.
+    """
+
+    @staticmethod
+    def _spec(name):
+        import subprocess
+        return subprocess.run(
+            [sys.executable, os.path.join(ROOT, "bin/gen_specs.py"), name, "1.0.0"],
+            capture_output=True, text=True, check=True).stdout
+
+    def test_binary_is_built_into_a_separate_directory(self, pkgs_json):
+        name = sample_go_package(pkgs_json)
+        spec = self._spec(name)
+        assert "mkdir -p .candy-out" in spec
+        assert f"-o .candy-out/{name} " in spec
+
+    def test_install_reads_the_built_binary_not_the_upstream_path(self, pkgs_json):
+        name = sample_go_package(pkgs_json)
+        spec = self._spec(name)
+        assert f"install -Dpm0755 .candy-out/{name} " in spec
+        assert f"install -Dpm0755 {name} %{{buildroot}}" not in spec

@@ -3020,6 +3020,7 @@
    "bins": [
     "mprocs"
    ],
+   "install_cmd": "install -Dpm0755 target/release/dekit %{buildroot}%{_bindir}/mprocs",
    "topdir": "%{name}-%{version}",
    "prio": 3,
    "boost": true,
