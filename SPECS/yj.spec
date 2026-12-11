@@ -1,5 +1,5 @@
 Name:           yj
-Version:        0
+Version:        5.1.0
 Release:        1%{?dist}
 Summary:        Конвертер YAML, TOML, JSON и HCL в обе стороны
 
@@ -48,5 +48,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/yj
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 5.1.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
