@@ -1,5 +1,5 @@
 Name:           dvd-term
-Version:        0
+Version:        0.1.44
 Release:        1%{?dist}
 Summary:        Скринсейвер «летающий логотип DVD» в терминале
 
@@ -56,5 +56,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/dvd-term
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.1.44-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
