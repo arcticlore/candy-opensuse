@@ -5,14 +5,16 @@ Summary:        Просмотр и анализ логов с автоопре�
 
 License:        BSD-2-Clause
 URL:            https://github.com/tstack/lnav
-Source0:        %{name}-%{version}.tar.gz
+Source0:        lnav-%{version}-linux-musl-x86_64.zip
+Source1:        lnav-%{version}-linux-musl-arm64.zip
 %{!?_licensedir:%global _licensedir %{_datadir}/licenses}
 %global debug_package %{nil}
 %global _unpackaged_files_terminate_build 0
 
 
-BuildRequires:  gcc
-BuildRequires:  make
+BuildRequires:  unzip
+
+# NOTE: Статический musl-бинарь из релиза апстрима: в archive-тарболе нет configure (только autogen.sh), а сборка C++ из исходников тянет sqlite3/pcre2/libarchive/libcurl разных версий в TW и Leap.
 
 %description
 Просмотр и анализ логов с автоопределением формата
@@ -27,19 +29,31 @@ expect occasional breakage only on brand-new upstream versions — file issues i
 Don't throw tomatoes.
 
 %prep
-%autosetup -p1 -n %{name}-%{version}
+# официальный prebuilt-ассет из апстрим-релиза — сборка из исходников
+# не выполняется, сеть в buildroot не используется
 
 %build
-export CFLAGS="${CFLAGS:-$RPM_OPT_FLAGS} -Wno-error=format-security"
-%make_build
+# сборка не требуется: готовый бинарник из официального релиза
 
 %install
-install -Dpm0755 src/lnav %{buildroot}%{_bindir}/lnav
+mkdir -p %{buildroot}%{_bindir}
+case %{_arch} in
+  x86_64) T="%{SOURCE0}";;
+  aarch64) T="%{SOURCE1}";;
+  *) echo "%{name}: unsupported arch %{_arch}" >&2; exit 1;;
+esac
+TMPD=$(mktemp -d)
+unzip -qq "$T" -d "$TMPD"
+install -Dm0755 "$TMPD/lnav-%{version}/%{name}" %{buildroot}%{_bindir}/%{name}
+install -Dm0644 "$TMPD/lnav-%{version}/lnav.1" %{buildroot}%{_mandir}/man1/%{name}.1
+rm -rf "$TMPD"
 
 mkdir -p %{buildroot}%{_licensedir}/%{name}
 for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %{buildroot}%{_licensedir}/%{name}/ || true; done
 %files
 %{_bindir}/lnav
+# лицензии нет: апстрим не кладёт её в бинарный архив
+%{_mandir}/man1/%{name}.1*
 
 %changelog
 * Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
