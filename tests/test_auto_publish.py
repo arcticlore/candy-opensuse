@@ -1490,12 +1490,18 @@ class TestAlwaysPriority:
         got = [p["name"] for p in mod.prioritize(self.PKGS, {"Throne": {"1.4.6"}})]
         assert got[:2] == ["Throne", "fd"]
 
-    def test_always_absent_keeps_old_behaviour(self, mod):
-        """Без always порядок ровно прежний — регрессии в волне быть не должно."""
+    def test_always_absent_drops_to_published_tier(self, mod):
+        """Без always опубликованный Throne уходит за неопубликованных.
+
+        Раньше тест фиксировал ["Throne", "starship", "zellij", "fd"] —
+        Throne шёл первым просто по prio=1, хотя он уже опубликован, а
+        starship и zellij у пользователя отсутствовали вовсе. Именно так
+        новые пакеты месяцами проигрывали очередь.
+        """
         plain = [{k: v for k, v in p.items() if k != "always"} for p in self.PKGS]
         pub = {"Throne": {"1.4.6"}, "fd": {"10.5.2"}}
         got = [p["name"] for p in mod.prioritize(plain, pub)]
-        assert got == ["Throne", "starship", "zellij", "fd"]
+        assert got == ["starship", "zellij", "Throne", "fd"]
         assert [p["name"] for p in mod.prioritize(plain, {})][0] == "Throne"
 
     def test_two_always_packages_fall_back_to_prio_then_name(self, mod):
@@ -1540,6 +1546,33 @@ class TestBoostPriority:
         plain = [{"name": n, "prio": i} for i, n in enumerate("dcba")]
         assert [p["name"] for p in mod.prioritize(plain)] == \
                [p["name"] for p in sorted(plain, key=lambda p: (p["prio"], p["name"]))]
+
+    def test_unpublished_outranks_published_without_any_flag(self, mod):
+        """Пакет без флагов, которого нет в repodata, важнее бампа версии.
+
+        Регрессия: dvd-term, krabby, mprocs, rainfrog, scrap-engine, serpl и
+        systemctl-tui ни разу не собирались — не падали, а просто никогда не
+        доходили до волны, уступая место обновлениям уже стоящих программ.
+        """
+        pkgs = [{"name": "published", "prio": 1},
+                {"name": "newcomer", "prio": 5}]
+        got = [p["name"] for p in mod.prioritize(pkgs, {"published": {"1.0"}})]
+        assert got == ["newcomer", "published"], \
+            "новичок обязан обгонять опубликованный пакет даже с худшим prio"
+
+    def test_flagged_boost_still_outranks_plain_newcomer(self, mod):
+        """Явный boost остаётся более сильным сигналом, чем просто новизна."""
+        pkgs = [{"name": "plain", "prio": 1},
+                {"name": "flagged", "prio": 9, "boost": True}]
+        got = [p["name"] for p in mod.prioritize(pkgs, {})]
+        assert got == ["flagged", "plain"]
+
+    def test_newcomers_keep_prio_order_among_themselves(self, mod):
+        """Внутри ступени новичков порядок по-прежнему по prio, затем имени."""
+        pkgs = [{"name": "late", "prio": 9}, {"name": "early", "prio": 1},
+                {"name": "mid", "prio": 5}]
+        got = [p["name"] for p in mod.prioritize(pkgs, {})]
+        assert got == ["early", "mid", "late"]
 
     def test_state_json_entry_does_not_clear_boost(self, mod):
         """Ключевое отличие от Fedora: цель в state.json ничего не доказывает.
