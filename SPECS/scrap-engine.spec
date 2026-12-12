@@ -1,5 +1,5 @@
 Name:           scrap-engine
-Version:        0
+Version:        1.6.0
 Release:        1%{?dist}
 Summary:        A 2D ascii game engine for the terminal
 
@@ -50,5 +50,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{python3_sitelib}/*
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 1.6.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)

@@ -1,5 +1,5 @@
 Name:           lnav
-Version:        0
+Version:        0.14.1
 Release:        1%{?dist}
 Summary:        Просмотр и анализ логов с автоопределением формата
 
@@ -56,5 +56,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_mandir}/man1/%{name}.1*
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.14.1-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)

@@ -1,5 +1,5 @@
 Name:           serpl
-Version:        0
+Version:        0.3.11
 Release:        1%{?dist}
 Summary:        Поиск и замена по проекту в терминале (на базе ripgrep)
 
@@ -55,5 +55,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/serpl
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.3.11-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
