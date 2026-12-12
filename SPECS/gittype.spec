@@ -19,6 +19,8 @@ BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  perl
 
+# NOTE: ~15 грамматик tree-sitter: на aarch64 сборка упиралась в 5-часовой таймаут COPR (11371072). Debug-info выключен, codegen-units=16, LTO off.
+
 %description
 Тренажёр печати на коде твоих репозиториев
 
@@ -43,6 +45,9 @@ directory = "vendor"
 EOF
 
 %build
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+export CARGO_PROFILE_RELEASE_DEBUG=0
+export CARGO_PROFILE_RELEASE_LTO=false
 cargo build --release --offline
 
 %install

@@ -74,6 +74,9 @@ class Package:
     assets: dict[str, str] = field(default_factory=dict)
     bundle: dict[str, Any] = field(default_factory=dict)
     man1: bool = False
+    man_path: str = ""
+    license_in_archive: bool = True
+    ignore_msrv: bool = False
     release: int = 1
     license_file: str = ""
     license_files: list[str] = field(default_factory=list)
@@ -167,6 +170,9 @@ def load_pkgs(path: Path) -> PkgsFile:
                 assets=p.get("assets", {}),
                 bundle=p.get("bundle", {}),
                 man1=p.get("man1", False),
+                man_path=p.get("man_path", ""),
+                license_in_archive=p.get("license_in_archive", True),
+                ignore_msrv=p.get("ignore_msrv", False),
                 release=p.get("release", 1),
                 license_file=p.get("license_file", ""),
                 license_files=p.get("license_files", []),
@@ -541,7 +547,8 @@ def body_cargo(m: Package, br: list[str], req: list[str]) -> str:
         "EOF",
         "",
         "%build",
-        cd_b + envs + "cargo build --release --offline",
+        cd_b + envs + "cargo build --release --offline"
+        + (" --ignore-rust-version" if m.ignore_msrv else ""),
         "",
         "%install",
         cd_b + inst,
@@ -912,18 +919,29 @@ def body_prebuilt(m: Package, br: list[str], req: list[str]) -> str:
         f'install -Dm0755 "$TMPD/{top}/%{{name}}" %{{buildroot}}%{{_bindir}}/%{{name}}'
     )
     if m.man1:
+        # Один апстрим кладёт man в man/, другой — рядом с бинарником.
+        man_src = m.man_path or "man/%{name}.1"
         out.append(
-            f'install -Dm0644 "$TMPD/{top}/man/%{{name}}.1" %{{buildroot}}%{{_mandir}}/man1/%{{name}}.1'
+            f'install -Dm0644 "$TMPD/{top}/{man_src}" %{{buildroot}}%{{_mandir}}/man1/%{{name}}.1'
         )
     else:
         out.append(f'rm -f "$TMPD/{top}/man/%{{name}}.1" || :')
-    out.append(
-        f'install -Dm0644 "$TMPD/{top}/LICENSE" %{{buildroot}}%{{_licensedir}}/%{{name}}/LICENSE'
-    )
+    # license_in_archive=false — апстрим не кладёт лицензию в бинарный архив
+    # (так у musl-сборок lnav); взять её неоткуда, %license тогда не попадает
+    # в %files, иначе rpm упадёт на несуществующем файле.
+    lic_name = m.license_file or "LICENSE"
+    if m.license_in_archive:
+        out.append(
+            f'install -Dm0644 "$TMPD/{top}/{lic_name}" '
+            f'%{{buildroot}}%{{_licensedir}}/%{{name}}/{lic_name}'
+        )
     out += ['rm -rf "$TMPD"', "", "%files"]
     for b2 in m.bins or ["%{name}"]:
         out.append(f"%{{_bindir}}/{b2}")
-    out.append("%{_licensedir}/%{name}")
+    if m.license_in_archive:
+        out.append("%{_licensedir}/%{name}")
+    else:
+        out.append("# лицензии нет: апстрим не кладёт её в бинарный архив")
     if m.man1:
         out.append("%{_mandir}/man1/%{name}.1*")
 

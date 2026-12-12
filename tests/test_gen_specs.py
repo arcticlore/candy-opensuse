@@ -405,3 +405,67 @@ class TestGoBuildOutput:
         spec = self._spec(name)
         assert f"install -Dpm0755 .candy-out/{name} " in spec
         assert f"install -Dpm0755 {name} %{{buildroot}}" not in spec
+
+
+class TestPrebuiltSingleBinary:
+    """prebuilt без bundle: статический бинарь из релиза (lnav)."""
+
+    LNAV = {
+        "name": "lnav", "eco": "prebuilt", "host": "github", "slug": "tstack/lnav",
+        "license": "BSD-2-Clause", "summary": "просмотр логов", "bins": ["lnav"],
+        "br": ["unzip"], "topdir": "lnav-%{version}",
+        "man1": True, "man_path": "lnav.1", "license_in_archive": False,
+        "assets": {"x86_64": "lnav-%{version}-linux-musl-x86_64.zip",
+                   "aarch64": "lnav-%{version}-linux-musl-arm64.zip"},
+    }
+
+    def _spec(self, extra=None):
+        import gen_specs
+        p = dict(self.LNAV)
+        if extra:
+            p.update(extra)
+        return gen_specs.render("lnav", "0.14.1", {"lnav": gen_specs.Package(**p)})
+
+    def test_man_page_from_archive_root(self):
+        """man лежит рядом с бинарём, а не в man/ — путь задаётся man_path."""
+        s = self._spec()
+        assert 'install -Dm0644 "$TMPD/lnav-%{version}/lnav.1" %{buildroot}%{_mandir}/man1/%{name}.1' in s
+        assert "%{_mandir}/man1/%{name}.1*" in s
+
+    def test_no_license_when_archive_has_none(self):
+        """Апстрим не кладёт лицензию в musl-архив: %license не должен ссылаться в пустоту."""
+        s = self._spec()
+        files = s[s.index("\n%files"):]
+        assert "%license" not in files
+        assert "%{_licensedir}" not in files
+        assert "install -Dm0644 \"$TMPD/lnav-%{version}/LICENSE\"" not in s
+
+    def test_license_still_installed_when_present(self):
+        """Регрессия: пакетам с лицензией в архиве ничего не сломали."""
+        s = self._spec({"license_in_archive": True})
+        assert 'install -Dm0644 "$TMPD/lnav-%{version}/LICENSE"' in s
+        assert "%{_licensedir}/%{name}" in s[s.index("\n%files"):]
+
+    def test_zip_unpacked_not_tar(self):
+        s = self._spec()
+        assert 'unzip -qq "$T" -d "$TMPD"' in s
+        assert "tar -xzf" not in s
+
+
+class TestCargoIgnoreMsrv:
+    """ignore_msrv: апстрим требует rustc новее, чем есть в дистрибутиве."""
+
+    def _spec(self, **kw):
+        import gen_specs
+        p = {"name": "tabiew", "eco": "cargo", "host": "github",
+             "slug": "shshemi/tabiew", "bins": ["tw"]}
+        p.update(kw)
+        return gen_specs.render("tabiew", "0.16.0", {"tabiew": gen_specs.Package(**p)})
+
+    def test_flag_added_when_requested(self):
+        assert "cargo build --release --offline --ignore-rust-version" in self._spec(ignore_msrv=True)
+
+    def test_flag_absent_by_default(self):
+        s = self._spec()
+        assert "cargo build --release --offline" in s
+        assert "--ignore-rust-version" not in s

@@ -22,6 +22,8 @@ BuildRequires:  fontconfig-devel
 BuildRequires:  glslang-devel
 BuildRequires:  pkgconf-pkg-config
 
+# NOTE: Апстрим объявляет rust-version 1.99.1, в Tumbleweed 1.99.0 — расхождение в патч-версии, поэтому собираем с --ignore-rust-version.
+
 %description
 Hardware-accelerated terminal emulator focused on typography
 
@@ -46,7 +48,7 @@ directory = "vendor"
 EOF
 
 %build
-cargo build --release --offline
+cargo build --release --offline --ignore-rust-version
 
 %install
 install -Dpm0755 target/release/rio %{buildroot}%{_bindir}/rio
