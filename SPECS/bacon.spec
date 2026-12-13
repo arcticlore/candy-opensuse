@@ -1,5 +1,5 @@
 Name:           bacon
-Version:        3.26.0
+Version:        3.27.0
 Release:        1%{?dist}
 Summary:        Фоновый компилятор/тестер Rust-проектов на лету
 
@@ -54,5 +54,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/bacon
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 3.26.0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 3.27.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
