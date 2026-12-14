@@ -1,5 +1,5 @@
 Name:           chezmoi
-Version:        2.74.2
+Version:        2.75.0
 Release:        1%{?dist}
 Summary:        Менеджер dotfiles с шаблонами и шифрованием
 
@@ -48,5 +48,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/chezmoi
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 2.74.2-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 2.75.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
