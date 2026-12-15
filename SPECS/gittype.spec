@@ -19,7 +19,7 @@ BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  perl
 
-# NOTE: ~15 грамматик tree-sitter: на aarch64 сборка упиралась в 5-часовой таймаут COPR (11371072). Debug-info выключен, codegen-units=16, LTO off.
+# NOTE: 20 грамматик tree-sitter (~9,4 МБ сжатых крейтов) плюс bundled SQLite — это десятки мегабайт сгенерированного C. Воркер COPR даёт 2 ядра, и под -O3 сборка дважды упиралась в 5-часовой таймаут (11371072, 11480500): оба раза её убивали на Compiling git2, когда зависимости почти кончились. %%build в openSUSE не экспортирует CFLAGS, поэтому крейт cc берёт -O прямо из профиля cargo: OPT_LEVEL=1 снижает оптимизацию и у rustc, и у GCC на parser.c. Для тренажёра печати -O1 неотличим от -O3.
 
 %description
 Тренажёр печати на коде твоих репозиториев
@@ -48,6 +48,7 @@ EOF
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
 export CARGO_PROFILE_RELEASE_DEBUG=0
 export CARGO_PROFILE_RELEASE_LTO=false
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=1
 cargo build --release --offline
 
 %install
