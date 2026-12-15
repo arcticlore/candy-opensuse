@@ -1,5 +1,5 @@
 Name:           powerlevel10k
-Version:        1.20.0
+Version:        1.21.0
 Release:        1%{?dist}
 Summary:        Zsh theme focused on speed, flexibility and out-of-box UX
 
@@ -44,5 +44,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 /usr/share/powerlevel10k
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 1.20.0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 1.21.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
