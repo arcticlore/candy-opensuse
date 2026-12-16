@@ -1,5 +1,5 @@
 Name:           cyme
-Version:        3.0.2
+Version:        3.1.0
 Release:        1%{?dist}
 Summary:        lsusb с красивым выводом и фильтрами
 
@@ -59,5 +59,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/cyme
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 3.0.2-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 3.1.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
