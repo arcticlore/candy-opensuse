@@ -65,6 +65,7 @@ class Package:
     share: Share | None = None
     build_cmd: str = "true"
     build_env: list[str] = field(default_factory=list)
+    rust_toolchain: str = ""
     install_cmd: str = "%make_install"
     script_src: dict[str, str] = field(default_factory=dict)
     pbr_exclude: list[str] = field(default_factory=list)
@@ -161,6 +162,7 @@ def load_pkgs(path: Path) -> PkgsFile:
                 share=share,
                 build_cmd=p.get("build_cmd", "true"),
                 build_env=p.get("build_env", []),
+                rust_toolchain=p.get("rust_toolchain", ""),
                 install_cmd=p.get("install_cmd", "%make_install"),
                 script_src=p.get("script_src", {}),
                 pbr_exclude=p.get("pbr_exclude", []),
@@ -517,12 +519,31 @@ def body_cargo(m: Package, br: list[str], req: list[str]) -> str:
     %cargo_install (cargo-packaging). Поэтому: vendor-источники через
     .cargo/config.toml + cargo build --release --offline + ручной install.
     """
-    br = ["cargo", "rust", "gcc", "gcc-c++"] + br
+    # Обычно тянем мета-пакеты cargo/rust (= дефолтный тулчейн дистрибутива).
+    # Если пакет напоролся на регрессию конкретного rustc, rust_toolchain
+    # пинит версионированные пакеты openSUSE (rust1.98/cargo1.98): они живут
+    # в репозитории параллельно, и мета-пакет при этом НЕ ставится, иначе
+    # update-alternatives увёл бы /usr/bin/rustc обратно на свежий.
+    tc = (m.rust_toolchain or "").strip()
+    toolchain_br = [f"cargo{tc}", f"rust{tc}"] if tc else ["cargo", "rust"]
+    br = toolchain_br + ["gcc", "gcc-c++"] + br
     out: list[str] = []
     add_br_req(out, br, req)
 
     cd_b = f"cd {m.cdir}\n" if m.cdir else ""
     envs = "".join(f"export {e}\n" for e in m.build_env)
+    # Пин бесполезен молча: если alternatives всё же подсунет другой rustc,
+    # лучше упасть сразу, чем 5 часов ждать таймаут сборщика.
+    if tc:
+        envs += (
+            "rustc --version\n"
+            "cargo --version\n"
+            'case "$(rustc --version)" in\n'
+            f'  *" {tc}."*) ;;\n'
+            f'  *) echo "ОШИБКА: ожидался rustc {tc}.x, получен'
+            ' $(rustc --version)" >&2; exit 1 ;;\n'
+            "esac\n"
+        )
     bins = m.bins or ["%{name}"]
     inst = "\n".join(
         f"install -Dpm0755 target/release/{b} %{{buildroot}}%{{_bindir}}/{b}"
