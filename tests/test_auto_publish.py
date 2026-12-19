@@ -1163,6 +1163,7 @@ class TestProvenanceSeparation:
         ("dysk", "3.7.1"): 11064066,
         ("ghfetch", "20261002.4b44a4f"): 11064212,
         ("pokemon-icat", "20261002.54d4bc5"): 11064380,
+        ("gittype", "0.10.5"): 11563505,
     }
 
     @staticmethod

@@ -310,6 +310,12 @@ PILOT_SRPM_PROVENANCE = {
     ("dysk", "3.7.1"): 11064066,
     ("ghfetch", "20261002.4b44a4f"): 11064212,
     ("pokemon-icat", "20261002.54d4bc5"): 11064380,
+    # Сборка 11563505 — первая после пина rustc 1.98 (PR #138). Три chroot
+    # из четырёх собрались за 8 минут вместо пятичасового таймаута; четвёртый
+    # (tumbleweed-x86_64) упал ещё на подготовке окружения из-за конфликта
+    # dnf5 в bootstrap-образе COPR, то есть по причине, не связанной с
+    # пакетом. Её SRPM и есть источник истины для добора недостающего chroot.
+    ("gittype", "0.10.5"): 11563505,
 }
 
 # COPR eventually garbage-collects old source-build artifacts while binary
