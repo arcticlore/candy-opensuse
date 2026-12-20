@@ -1,5 +1,5 @@
 Name:           gh-dash
-Version:        4.27.0
+Version:        4.28.0
 Release:        1%{?dist}
 Summary:        Дашборд pull request'ов и issue прямо в терминале
 
@@ -50,5 +50,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/gh-dash
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 4.27.0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 4.28.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
