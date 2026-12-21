@@ -1,5 +1,5 @@
 Name:           gittype
-Version:        0.10.2
+Version:        0.10.5
 Release:        1%{?dist}
 Summary:        Тренажёр печати на коде твоих репозиториев
 # ВНИМАНИЕ: экспериментальная сборка, может падать на отдельных архитектурах
@@ -64,5 +64,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/gittype
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.10.2-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.10.5-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
