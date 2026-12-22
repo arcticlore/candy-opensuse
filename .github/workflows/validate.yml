@@ -113,7 +113,16 @@ jobs:
       - name: Validate specs in ${{ matrix.distro.name }}
         run: |
           docker run --rm -v "$PWD":/work:ro -w /work ${{ matrix.distro.image }} bash -ec '
-            zypper -n --gpg-auto-import-keys install -y rpm-build rpm python3 > /dev/null 2>&1
+            # Инструменты ставим БЕЗ python3: внутри контейнера исполняются только
+            # rpm/rpmspec/zypper.  В Tumbleweed мета-пакет python3 исчез (остались
+            # python311/313/314), из-за чего zypper выходил с кодом 104 и bash -ec
+            # ронял шаг молча, до единой строки вывода.
+            if ! zypper -n --gpg-auto-import-keys install -y rpm-build rpm > /tmp/zypper.log 2>&1; then
+              rc=$?
+              echo "FAIL: не удалось поставить rpm-build/rpm в контейнере (zypper rc=$rc)"
+              tail -40 /tmp/zypper.log
+              exit 1
+            fi
 
             echo "== macro availability =="
             undef=""
