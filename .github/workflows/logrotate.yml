@@ -1,4 +1,4 @@
-name: logrotate
+name: Обслуживание · ротация логов (запуск вручную)
 # CONTAINMENT: ежедневный schedule и прямой push в master отключены.
 # Запуск только вручную; изменения — через bot branch + reviewable PR.
 on:

@@ -1,4 +1,4 @@
-name: Update openSUSE pilot→stable packages
+name: Выпуск · пилот → стабильный, публикация в COPR (ежедневно, 03:17 UTC)
 
 # Весь run сериализуется: две одновременные волны построят дубли и будут
 # драться за одни и те же chroot. cancel-in-progress:false — текущая волна
