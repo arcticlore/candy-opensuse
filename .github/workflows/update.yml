@@ -95,7 +95,12 @@ jobs:
           mkdir -p logs
           docker run --rm -v "$PWD":/work -w /work \
             registry.opensuse.org/opensuse/tumbleweed bash -ec '
-              zypper -n --gpg-auto-import-keys install -y python3 >/dev/null 2>&1
+              # preflight.py здесь действительно нужен интерпретатор.  Мета-пакет
+              # python3 из Tumbleweed исчез, capability отдаёт python313 — пробуем
+              # по очереди, иначе шаг тихо остаётся без python и preflight врёт ok=false.
+              zypper -n --gpg-auto-import-keys install -y python3 >/dev/null 2>&1 \
+                || zypper -n --gpg-auto-import-keys install -y python313 >/dev/null 2>&1 \
+                || echo "WARN: интерпретатор python не установлен, preflight может деградировать"
               python3 bin/preflight.py \
                 --repo-url "'"$TW_REPO"'" \
                 --alias arcticlore-candy-opensuse \
