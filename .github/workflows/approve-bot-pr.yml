@@ -1,4 +1,4 @@
-name: approve bounded candy-bot validation
+name: Служебное · автоодобрение проверок бот-PR
 
 # GitHub classifies github-actions[bot] as an outside first-time contributor on
 # every generated reconciliation PR.  The exact-head validation is still
@@ -11,7 +11,10 @@ on:
   # PRs created with GITHUB_TOKEN suppress pull_request_target recursion, but
   # their action-required validate run emits this trusted default-branch event.
   workflow_run:
-    workflows: ["validate (opensuse stable)"]
+    workflows: ["Проверка · спеки Leap 16.0 и Tumbleweed (обязательная для PR)"]
+    # Сужено до бот-веток: раньше воркфлоу просыпался на каждый прогон
+    # validate и все 53 раза за месяц завершился skipped.
+    branches: ["candy-bot/**"]
     types: [completed]
 
 permissions:

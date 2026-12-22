@@ -1,4 +1,4 @@
-name: bot auth preflight
+name: Служебное · проверка токенов бота (запуск вручную)
 
 # Отдельная fail-fast проверка ВСТРОЕННОГО run-scoped GITHUB_TOKEN —
 # без публикации и без recovery.
