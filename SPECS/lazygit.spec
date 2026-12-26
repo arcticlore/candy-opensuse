@@ -1,5 +1,5 @@
 Name:           lazygit
-Version:        0.68.0
+Version:        0.69.0
 Release:        1%{?dist}
 Summary:        Simple terminal UI for git commands
 
@@ -48,5 +48,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_bindir}/lazygit
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.68.0-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0.69.0-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
