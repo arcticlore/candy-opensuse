@@ -1,3 +1,6 @@
+import json
+import urllib.request
+
 import pytest
 
 from copr_waiter import (
@@ -249,3 +252,49 @@ class TestFormatSummary:
             assert c in joined
         assert "succeeded" in joined
         assert "ok" in joined
+
+# --- регрессия декабря 2026 -------------------------------------------------
+# urlopen(timeout=) бросает голый TimeoutError, а он НЕ подкласс URLError.
+# Старый код ловил только URLError, поэтому таймаут чтения срывал наблюдение
+# за сборкой: пакет уходил в deferred, вся волна краснела.  27 из 30 падений
+# openSUSE за декабрь — ровно этот случай.
+
+def test_timeout_error_is_retried_not_propagated(monkeypatch):
+    import copr_waiter as cw  # noqa: PLC0415
+    calls = {"n": 0}
+
+    class _Resp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return json.dumps({"items": [{"name": "fedora-44-x86_64",
+                                          "state": "succeeded"}]}).encode()
+
+    def fake_urlopen(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise TimeoutError("The read operation timed out")
+        return _Resp()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(cw.time, "sleep", lambda *_: None)
+    states = cw.fetch_chroot_states(123, "https://copr.example", None)
+    assert states == {"fedora-44-x86_64": "succeeded"}
+    assert calls["n"] == 3, "таймаут обязан ретраиться, а не улетать наружу"
+
+
+def test_connection_error_is_retried(monkeypatch):
+    import copr_waiter as cw  # noqa: PLC0415
+    calls = {"n": 0}
+
+    def fake_urlopen(req, timeout=None):
+        calls["n"] += 1
+        raise ConnectionResetError("Connection reset by peer")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(cw.time, "sleep", lambda *_: None)
+    with pytest.raises(cw.ApiError):
+        cw.fetch_chroot_states(123, "https://copr.example", None)
+    assert calls["n"] == 4, "обрыв связи обязан пройти все попытки до ApiError"

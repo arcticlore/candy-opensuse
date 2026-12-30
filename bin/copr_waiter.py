@@ -98,12 +98,18 @@ def fetch_chroot_states(
                 time.sleep(retry_backoff * (2 ** attempt))
                 continue
             raise ApiError(f"COPR API HTTP {exc.code}") from exc
-        except urllib.error.URLError as exc:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            # TimeoutError и ConnectionError НЕ наследуются от URLError:
+            # urlopen при истечении timeout= бросает голый TimeoutError, и
+            # раньше он пролетал мимо всех except, срывая наблюдение за
+            # сборкой.  Пакет уходил в deferred, а вся волна краснела —
+            # 27 из 30 падений за декабрь произошли именно так.
             if attempt < max_retries:
                 last_err = exc
                 time.sleep(retry_backoff * (2 ** attempt))
                 continue
-            raise ApiError(f"COPR API unreachable: {exc.reason}") from exc
+            reason = getattr(exc, "reason", exc)
+            raise ApiError(f"COPR API unreachable: {reason}") from exc
     raise ApiError(f"COPR API failed after retries: {last_err}")
 
 
@@ -149,12 +155,14 @@ def fetch_parent_state(
                 time.sleep(retry_backoff * (2 ** attempt))
                 continue
             raise ApiError(f"parent-build COPR API HTTP {exc.code}") from exc
-        except urllib.error.URLError as exc:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            # См. комментарий в fetch_chroot_states: голый TimeoutError.
             if attempt < max_retries:
                 last_err = exc
                 time.sleep(retry_backoff * (2 ** attempt))
                 continue
-            raise ApiError(f"parent-build COPR API unreachable: {exc.reason}") from exc
+            reason = getattr(exc, "reason", exc)
+            raise ApiError(f"parent-build COPR API unreachable: {reason}") from exc
     raise ApiError(f"parent-build COPR API failed after retries: {last_err}")
 
 

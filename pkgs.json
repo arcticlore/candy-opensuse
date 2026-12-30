@@ -3557,13 +3557,19 @@
       "alt": "cargo install diskonaut"
     },
     {
-      "name": "Throne",
+      "name": "throne",
       "eco": "prebuilt",
       "host": "github",
       "slug": "throneproj/Throne",
       "tagp": "",
       "summary": "Прокси-клиент с графическим интерфейсом на Qt6: sing-box и Xray, маршрутизация, подписки",
       "license": "GPL-3.0-or-later",
+      "provides": [
+        "Throne = %{version}-%{release}"
+      ],
+      "obsoletes": [
+        "Throne < %{version}-%{release}"
+      ],
       "bins": [
         "Throne",
         "thronectl"
