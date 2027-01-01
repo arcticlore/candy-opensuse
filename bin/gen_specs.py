@@ -83,6 +83,7 @@ class Package:
     license_files: list[str] = field(default_factory=list)
     noarch: bool = False
     provides: list[str] = field(default_factory=list)
+    obsoletes: list[str] = field(default_factory=list)
 
     def is_enabled(self) -> bool:
         """Check if package is enabled."""
@@ -180,6 +181,7 @@ def load_pkgs(path: Path) -> PkgsFile:
                 license_files=p.get("license_files", []),
                 noarch=p.get("noarch", False),
                 provides=p.get("provides", []),
+                obsoletes=p.get("obsoletes", []),
             )
         )
 
@@ -1106,6 +1108,9 @@ def render(name: str, ver: str, meta: dict[str, Package]) -> str:
     if m.noarch and "BuildArch" not in tags:
         extra_tags.append("BuildArch:      noarch")
     extra_tags += [f"Provides:       {p}" for p in m.provides]
+    # Obsoletes обязателен при переименовании пакета: иначе у уже
+    # установивших старое имя обновление не подхватится.
+    extra_tags += [f"Obsoletes:      {o}" for o in m.obsoletes]
     if extra_tags:
         tags = "\n".join(extra_tags) + "\n" + tags
 

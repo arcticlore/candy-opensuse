@@ -1,6 +1,6 @@
-Name:           Throne
-Version:        1.5.1
-Release:        1%{?dist}
+Name:           throne
+Version:        0
+Release:        2%{?dist}
 Summary:        Прокси-клиент с графическим интерфейсом на Qt6: sing-box и Xray, маршрутизация, подписки
 
 License:        GPL-3.0-or-later
@@ -14,6 +14,8 @@ Source1:        Throne-%{version}-linux-arm64.zip
 %global __requires_exclude_from ^/opt/Throne/.*$
 
 
+Provides:       Throne = %{version}-%{release}
+Obsoletes:      Throne < %{version}-%{release}
 BuildRequires:  unzip
 Requires:       (dbus-1 or dbus-libs or libdbus-1-3)
 Requires:       (fontconfig or libfontconfig1)
@@ -93,5 +95,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 %{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 1.5.1-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 0-2
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
