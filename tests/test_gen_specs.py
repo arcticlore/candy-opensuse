@@ -469,3 +469,36 @@ class TestCargoIgnoreMsrv:
         s = self._spec()
         assert "cargo build --release --offline" in s
         assert "--ignore-rust-version" not in s
+
+
+# Последний Throne, опубликованный под старым именем:
+#   arcticlore/candy-opensuse  сборка 11647619  1.5.1-1
+LAST_SHIPPED_THRONE = "1.5.1-1"
+
+
+def _evr_key(evr):
+    import re
+    ver, _, rel = evr.partition("-")
+    def parts(s):
+        return [int(x) if x.isdigit() else x
+                for x in re.findall(r"\d+|[A-Za-z]+", s)]
+    return (parts(ver), parts(rel))
+
+
+def test_throne_obsoletes_covers_installed_throne():
+    """Obsoletes обязан перекрывать последний опубликованный Throne.
+
+    При одинаковых версиях 'Throne < %{version}-%{release}' даёт
+    'Throne < 1.5.1-1' и не покрывает установленный 1.5.1-1: апгрейд
+    не произойдёт, а ручная установка упрётся в конфликт файлов по
+    /opt/Throne.  Поэтому release переименованного пакета выше.
+    """
+    import re
+    from pathlib import Path
+    spec = (Path(ROOT) / "SPECS" / "throne.spec").read_text()
+    ver = re.search(r"^Version:\s*(\S+)", spec, re.M).group(1)
+    rel = re.search(r"^Release:\s*(\S+)", spec, re.M).group(1).replace("%{?dist}", "")
+    new = f"{ver}-{rel}"
+    assert _evr_key(new) > _evr_key(LAST_SHIPPED_THRONE), (
+        f"throne {new} не перекрывает опубликованный Throne {LAST_SHIPPED_THRONE}"
+    )

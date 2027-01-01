@@ -3619,7 +3619,8 @@
           "categories": "Network;",
           "wmclass": "Throne"
         }
-      }
+      },
+      "release": 2
     }
   ]
 }
