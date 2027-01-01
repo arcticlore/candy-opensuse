@@ -1,5 +1,5 @@
 Name:           oh-my-zsh
-Version:        20261228.aa66aab
+Version:        20270101.632ed7f
 Release:        1%{?dist}
 Summary:        Framework for managing zsh configuration with 300+ plugins
 
@@ -44,5 +44,5 @@ for f in LICEN[CS]E* COPYING* COPYRIGHT* NOTICE*; do [ -e "$f" ] && cp -p "$f" %
 /usr/share/oh-my-zsh
 
 %changelog
-* Sat Sep 19 2026 candy-bot <candy@localhost> - 20261228.aa66aab-1
+* Sat Sep 19 2026 candy-bot <candy@localhost> - 20270101.632ed7f-1
 - Автосборка из апстрим-релиза (terminal-eye-candy pipeline)
