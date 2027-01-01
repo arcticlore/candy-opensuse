@@ -117,8 +117,30 @@ jobs:
             # rpm/rpmspec/zypper.  В Tumbleweed мета-пакет python3 исчез (остались
             # python311/313/314), из-за чего zypper выходил с кодом 104 и bash -ec
             # ронял шаг молча, до единой строки вывода.
-            if ! zypper -n --gpg-auto-import-keys install -y rpm-build rpm > /tmp/zypper.log 2>&1; then
+            # rc берём ТОЛЬКО явным присваиванием после команды.
+            # Было: if ! zypper ...; then rc=$?  — в ветке then $? это статус
+            # самого "! zypper", то есть всегда 0, и лог врал "zypper rc=0".
+            #
+            # Зеркала openSUSE периодически отдают 403 (Curl error 22) и
+            # репозитории не обновляются. Это транзиентно, поэтому три
+            # попытки с нарастающей паузой, а не мгновенно красный PR.
+            rc=0
+            for attempt in 1 2 3; do
+              set +e
+              zypper -n --gpg-auto-import-keys install -y rpm-build rpm > /tmp/zypper.log 2>&1
               rc=$?
+              set -e
+              if [ "$rc" -eq 0 ]; then
+                break
+              fi
+              echo "попытка $attempt/3 не удалась (zypper rc=$rc)"
+              tail -5 /tmp/zypper.log
+              sleep $((attempt * 15))
+              set +e
+              zypper -n --gpg-auto-import-keys refresh > /dev/null 2>&1
+              set -e
+            done
+            if [ "$rc" -ne 0 ]; then
               echo "FAIL: не удалось поставить rpm-build/rpm в контейнере (zypper rc=$rc)"
               tail -40 /tmp/zypper.log
               exit 1
